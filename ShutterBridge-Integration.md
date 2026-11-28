@@ -29,14 +29,14 @@ The bridge parses that line, updates OCS's virtual roof-limit states, and update
 
 ## Alpaca Switch battery sensor
 
-`ALPACA_REMOTE_BATTERY_SWITCH` enables a read-only variable sensor named **Remote Feather Battery Voltage**. It is appended after the configured relay and lighting switches, preserving their existing IDs. In the current configuration it follows two power switches and two room-light switches, so it is switch ID 4 (IDs start at 0); clients should query `GetSwitchName` rather than assume that ID if the configuration changes.
+`ALPACA_REMOTE_BATTERY_SWITCH` enables two read-only switches: the variable sensor **Remote Feather Battery Voltage**, followed by the boolean **Remote Feather Battery Telemetry Available** switch. They are appended after the configured relay and lighting switches, preserving their existing IDs. In the current configuration they follow two power switches and two room-light switches, so voltage is switch ID 4 and availability is ID 5 (IDs start at 0); clients should query `GetSwitchName` rather than assume those IDs if the configuration changes.
 
-- `CanWrite` is false. Attempts to set the battery sensor return an invalid-operation error.
-- `GetSwitchValue` returns the latest remote voltage as a numeric value in volts, with a declared range of 0–5 V and 0.01 V step.
-- `GetSwitch` returns false at 0 V and true above 0 V, as required for the boolean companion method on a variable sensor.
-- If no valid voltage has arrived, or telemetry has been stale for more than 5 seconds, value reads return an invalid-operation error instead of presenting an old reading as current.
+- `CanWrite` is false for both switches. Attempts to set either return an invalid-operation error.
+- `GetSwitchValue` for the voltage sensor returns the latest remote voltage in volts, with a declared range of 0–5 V and 0.01 V step. If no valid voltage has arrived, or telemetry has been stale for more than 5 seconds, it returns **0 V** and does not raise an Alpaca error.
+- `GetSwitchValue` for telemetry availability returns **1** when a valid, fresh battery reading is available and **0** otherwise. Its boolean `GetSwitch` method returns the same state.
+- The voltage sensor's boolean `GetSwitch` method returns false at 0 V and true above 0 V, as required for the boolean companion method on a variable sensor. Use the availability switch to distinguish a missing reading from a measured zero.
 
-This uses ASCOM Switch's read-only sensor model: `CanWrite=false` identifies a sensor, and `GetSwitchValue` supplies its variable numeric reading. [ASCOM Switch interface guidance](https://ascom-standards.org/newdocs/switch-faq.html)
+This uses ASCOM Switch's read-only sensor model: `CanWrite=false` identifies sensors, `GetSwitchValue` supplies the variable numeric reading or availability state, and clients can discover them by name. [ASCOM Switch interface guidance](https://ascom-standards.org/newdocs/switch-faq.html)
 
 ## Serial and board connections
 
@@ -58,9 +58,10 @@ This uses ASCOM Switch's read-only sensor model: `CanWrite=false` identifies a s
 | `MOVING` | Inactive | Inactive | Existing OCS opening/closing operation remains in motion |
 | `UNKNOWN` | Inactive | Inactive | Does not cancel a command; while idle, no confirmed endpoint means Alpaca may report Error |
 | `ERROR` | Inactive | Inactive | OCS stops the roof operation; Alpaca reports Error |
-| No recognized status for over 5 seconds | Inactive | Inactive | Bridge clears endpoints and stops an active OCS movement |
+| No status received since OCS startup | Inactive | Inactive | Limits remain unconfirmed; normal OCS location checks may block movement. An explicit OCS safety override can be used for a controlled test without Feather feedback. |
+| Previously valid status becomes stale for over 5 seconds | Inactive | Inactive | Bridge clears endpoints and stops an active OCS movement once when the link is declared stale |
 
-The important `UNKNOWN` behavior is intentional: the Remote can report UNKNOWN during startup or before its first confirmed limit. Treating that report as a stop used to cancel each OCS command before it could run. At the bridge level, only an explicit `ERROR` or stale telemetry stops movement; OCS's normal roof safety and movement-timeout logic still applies.
+The important `UNKNOWN` behavior is intentional: the Remote can report UNKNOWN during startup or before its first confirmed limit. Treating that report as a stop used to cancel each OCS command before it could run. At the bridge level, an explicit `ERROR` stops movement; loss of telemetry stops movement only when a previously active telemetry link becomes stale. If no telemetry has arrived since OCS startup, the bridge keeps limits unconfirmed but does not repeatedly stop a movement that OCS has allowed (for example, under its explicit safety override). OCS's normal roof safety and movement-timeout logic still applies.
 
 The bridge's virtual override applies to the configured roof-sense handles; other OCS sense inputs retain their normal behavior. A virtual endpoint remains in effect until another recognized status changes it or telemetry becomes stale.
 

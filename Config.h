@@ -88,21 +88,21 @@
 
 #define POWER_DEVICE1_RELAY           OFF //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE1_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
-#define POWER_DEVICE1_NAME "TEST 1"
+#define POWER_DEVICE1_NAME "TEST 1"  // used for Shutter close
 
 #define POWER_DEVICE2_RELAY           OFF //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE2_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
-#define POWER_DEVICE2_NAME "TEST 2"
+#define POWER_DEVICE2_NAME "TEST 2"  // used for shutter open
 
 #define POWER_DEVICE3_RELAY           3 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE3_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
 #define POWER_DEVICE3_NAME "TEST 3"
 
-#define POWER_DEVICE4_RELAY           OFF //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
+#define POWER_DEVICE4_RELAY           7 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE4_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
 #define POWER_DEVICE4_NAME "TEST PWM 7"
 
-#define POWER_DEVICE5_RELAY           8 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
+#define POWER_DEVICE5_RELAY           OFF //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE5_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
 #define POWER_DEVICE5_NAME "TEST 8"
 
@@ -113,11 +113,11 @@
 // LIGHTING PANEL ------------------------------------------------------------------------------------------------------------------
 #define LIGHT                         ON //    OFF, ON to enable the OCS website lighting panel display.                     Option
 
-#define LIGHT_WRW_RELAY               11 //    OFF, n. Where n=1..18 (Relay#) for Warm room white lights.                    Option
-#define LIGHT_WRR_RELAY               10 //    OFF, n. Where n=1..18 (Relay#) for Warm room red lights.                      Option
+#define LIGHT_WRW_RELAY               OFF //    OFF, n. Where n=1..18 (Relay#) for Warm room white lights.                    Option
+#define LIGHT_WRR_RELAY               OFF //    OFF, n. Where n=1..18 (Relay#) for Warm room red lights.                      Option
 #define LIGHT_ORW_RELAY               OFF //    OFF, n. Where n=1..18 (Relay#) for Observing room white lights.               Option
 #define LIGHT_ORR_RELAY               OFF //    OFF, n. Where n=1..18 (Relay#) for Observing room red lights.                 Option
-#define LIGHT_OUTSIDE_RELAY           12 //    OFF, n. Where n=1..18 (Relay#) for Outside flood.                             Option
+#define LIGHT_OUTSIDE_RELAY           8 //    OFF, n. Where n=1..18 (Relay#) for Outside flood.                             Option
 
 #define LIGHT_STRIP_DATA_PIN          OFF //    OFF, n. GPIO pin to LED controller chips (default WS2811RGB.)                 Option
 #define LIGHT_STRIP_COUNT              16 //     16, n. Where n=1..1000 LED controller chip count.                            Option
@@ -131,12 +131,12 @@
 // Weather and Sky Conditions web page charts use "Chart.js" http://www.chartjs.org/. Specifically, version 2.5 of "Chart.min.js"
 //   renamed to "Chart.js" and placed in the Micro SD card root directory (Fat32 formatted) and inserted into the W5100 Ethernet
 //   adapter.  Downloaded from here https://github.com/chartjs/Chart.js/releases/tag/v2.5.0 (page bottom for download links.)
-#define WEATHER                       OFF //    OFF, ON to enable the OCS website weather panel display.                      Option
-#define WEATHER_CHARTS                OFF //    OFF, ON for logging and display of weather data graphic charts.               Option
+#define WEATHER                       ON //    OFF, ON to enable the OCS website weather panel display.                      Option
+#define WEATHER_CHARTS                ON //    OFF, ON for logging and display of weather data graphic charts.               Option
 
-#define WEATHER_TEMPERATURE           OFF //    OFF, ON for measuring outside temperature.                                    Option
+#define WEATHER_TEMPERATURE           ON //    OFF, ON for measuring outside temperature.                                    Option
 
-#define WEATHER_PRESSURE              OFF //    OFF, ON for measuring barometric pressure.                                    Option
+#define WEATHER_PRESSURE              ON //    OFF, ON for measuring barometric pressure.                                    Option
 #define WEATHER_NOMINAL_PRESSURE     1010 //   1010, n. Where n=500..1050 (in mb) site nominal pressure for Chart.            Adjust
 #define WEATHER_ALTITUDE              100 //    100, n. Where n=-86..5000 (meters) site altitude.                             Adjust
 
@@ -162,7 +162,7 @@
 // WEATHER SENSORS ----------------------
 #define WEATHER_SENSOR_TPH_BME280     OFF //    OFF, 0x76 or 0x77 (I2C Address) to enable. Temperature, pressure, humidity.   Option
 
-#define WEATHER_SENSOR_TP_BMP280      OFF //    OFF, 0x76 or 0x77 (I2C Address) to enable. Temperature, pressure.             Option
+#define WEATHER_SENSOR_TP_BMP280      0x76 //    OFF, 0x76 or 0x77 (I2C Address) to enable. Temperature, pressure.             Option
 
 #define WEATHER_SENSOR_TP_BMP085      OFF //    OFF, 0x77 (I2C Address) to enable. Temperature, pressure. For BMP180 also.    Option
 
@@ -195,11 +195,11 @@
 #define WEATHER_SENSOR_SKYQ_TSL2591   OFF //    OFF, 0x28 (I2C Address) to enable. Sky brightness for sky quality estimate.   Option
 
 // THERMOSTAT PANEL ----------------------------------------------------------------------------------------------------------------
-#define THERMOSTAT                    OFF //    OFF, ON to enable the OCS website thermostat panel display.                   Option
+#define THERMOSTAT                    ON //    OFF, ON to enable the OCS website thermostat panel display.                   Option
 #define THERMOSTAT_HUMIDITY           OFF //    OFF, ON displays indoor humidity.                                             Option
-#define HEAT_RELAY                    OFF //    OFF, n. Where n=1..18 (Relay#) for indoor heat.                               Option
+#define HEAT_RELAY                    4 //    OFF, n. Where n=1..18 (Relay#) for indoor heat.                               Option
 #define HEAT_WITH_ROOF_OPEN           OFF //    OFF, ON Heat control whilst roof is open.                                     Option
-#define COOL_RELAY                    OFF //    OFF, n. Where n=1..18 (Relay#) for cooling/venting.                           Option
+#define COOL_RELAY                    5 //    OFF, n. Where n=1..18 (Relay#) for cooling/venting.                           Option
 #define COOL_WITH_ROOF_OPEN           OFF //    OFF, ON Cool control whilst roof is open.                                     Option
 #define HUMIDITY_RELAY                OFF //    OFF, n. Where n=1..18 (Relay#) for dehumidifying.                             Option
 #define HUMIDITY_WITH_ROOF_OPEN       OFF //    OFF, ON Dehumidify control whilst roof is open.                               Option
@@ -207,7 +207,7 @@
 // THERMOSTAT SENSORS -------------------
 #define THERMOSTAT_SENSOR_TPH_BME280  OFF //    OFF, 0x76 or 0x77 (I2C Address) to enable. Temperature, pressure, humidity.   Option
 
-#define THERMOSTAT_SENSOR_TP_BMP280   OFF //    OFF, 0x76 or 0x77 (I2C Address) to enable. Temperature, pressure.             Option
+#define THERMOSTAT_SENSOR_TP_BMP280   0x76 //    OFF, 0x76 or 0x77 (I2C Address) to enable. Temperature, pressure.             Option
 
 #define THERMOSTAT_SENSOR_TP_BMP085   OFF //    OFF, 0x77 (I2C Address) to enable. Temperature, pressure. For BMP180 also.    Option
 
