@@ -21,13 +21,14 @@
 #define LightWRR -5
 #define LightWRW -6
 #define RemoteBatterySwitch -7
+#define RemoteBatteryStatusSwitch -8
 
 extern JsonDocument alpacaJsonDoc;
 int32_t switchConnected = 0;
 int32_t maxSwitch = 0;
-int32_t switchIdentifier[13];
-char switchDescription[13][40];
-char switchName[13][40];
+int32_t switchIdentifier[14];
+char switchDescription[14][40];
+char switchName[14][40];
 
 void findMaxSwitch() {
   maxSwitch = 0;
@@ -108,6 +109,10 @@ void findMaxSwitch() {
     strcpy(switchDescription[maxSwitch], "Remote Feather battery voltage (V)");
     strcpy(switchName[maxSwitch], "Remote Feather Battery Voltage");
     maxSwitch++;
+    switchIdentifier[maxSwitch] = RemoteBatteryStatusSwitch;
+    strcpy(switchDescription[maxSwitch], "Remote Feather battery telemetry available (1=yes, 0=no)");
+    strcpy(switchName[maxSwitch], "Remote Feather Battery Telemetry Available");
+    maxSwitch++;
   #endif
 }
 
@@ -153,10 +158,12 @@ void alpacaSwitchGetSwitch() {
   int id = alpacaArgLowerCase("id").toInt();
   if (id < 0 || id >= maxSwitch) { alpacaJsonFinish(InvalidValueException, InvalidValueMessage); return; }
   #if ALPACA_REMOTE_BATTERY_SWITCH == ON
+    if (switchIdentifier[id] == RemoteBatteryStatusSwitch) {
+      alpacaJsonDoc["Value"] = shutterBridge.batteryVoltageAvailable();
+      alpacaJsonFinish(NoException, "");
+      return;
+    }
     if (switchIdentifier[id] == RemoteBatterySwitch) {
-      if (!shutterBridge.batteryVoltageAvailable()) {
-        alpacaJsonFinish(InvalidOperationException, "Remote battery telemetry unavailable"); return;
-      }
       alpacaJsonDoc["Value"] = shutterBridge.batteryVoltage() > 0.0F;
       alpacaJsonFinish(NoException, "");
       return;
@@ -198,11 +205,13 @@ void alpacaSwitchGetSwitchValue() {
   int id = alpacaArgLowerCase("id").toInt();
   if (id < 0 || id >= maxSwitch) { alpacaJsonFinish(InvalidValueException, InvalidValueMessage); return; }
   #if ALPACA_REMOTE_BATTERY_SWITCH == ON
+    if (switchIdentifier[id] == RemoteBatteryStatusSwitch) {
+      alpacaJsonDoc["Value"] = shutterBridge.batteryVoltageAvailable() ? 1.0 : 0.0;
+      alpacaJsonFinish(NoException, "");
+      return;
+    }
     if (switchIdentifier[id] == RemoteBatterySwitch) {
-      if (!shutterBridge.batteryVoltageAvailable()) {
-        alpacaJsonFinish(InvalidOperationException, "Remote battery telemetry unavailable"); return;
-      }
-      alpacaJsonDoc["Value"] = shutterBridge.batteryVoltage();
+      alpacaJsonDoc["Value"] = shutterBridge.batteryVoltageAvailable() ? shutterBridge.batteryVoltage() : 0.0F;
       alpacaJsonFinish(NoException, "");
       return;
     }
@@ -242,7 +251,7 @@ void alpacaSwitchSetSwitch() {
   if (!switchConnected) { alpacaJsonFinish(NotConnectedException, NotConnectedMessage); return; }
   int id = alpacaArgLowerCase("id").toInt();
   if (id < 0 || id >= maxSwitch) { alpacaJsonFinish(InvalidValueException, InvalidValueMessage); return; }
-  if (switchIdentifier[id] == RemoteBatterySwitch) {
+  if (switchIdentifier[id] == RemoteBatterySwitch || switchIdentifier[id] == RemoteBatteryStatusSwitch) {
     alpacaJsonFinish(InvalidOperationException, "Remote battery switch is read-only"); return;
   }
   String state = alpacaArgLowerCase("state");
@@ -280,7 +289,7 @@ void alpacaSwitchSetSwitchValue() {
   if (!switchConnected) { alpacaJsonFinish(NotConnectedException, NotConnectedMessage); return; }
   int id = alpacaArgLowerCase("id").toInt();
   if (id < 0 || id >= maxSwitch) { alpacaJsonFinish(InvalidValueException, InvalidValueMessage); return; }
-  if (switchIdentifier[id] == RemoteBatterySwitch) {
+  if (switchIdentifier[id] == RemoteBatterySwitch || switchIdentifier[id] == RemoteBatteryStatusSwitch) {
     alpacaJsonFinish(InvalidOperationException, "Remote battery switch is read-only"); return;
   }
   int32_t value = round(atof(alpacaArgLowerCase("value").c_str()));

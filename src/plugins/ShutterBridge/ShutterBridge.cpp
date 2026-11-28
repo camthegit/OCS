@@ -92,10 +92,10 @@ void ShutterBridge::poll() {
   if ((uint32_t)(millis() - lastStatusMs) > SHUTTER_STATUS_TIMEOUT_MS) {
     if (statusFresh) {
       Serial.println("ShutterBridge: telemetry stale; clearing virtual roof limits");
+      statusFresh = false;
+      setRoofLimitStates(false, false);
+      if (roof.isMoving()) roof.stop();
     }
-    statusFresh = false;
-    setRoofLimitStates(false, false);
-    if (roof.isMoving()) roof.stop();
   }
 }
 
