@@ -23,9 +23,26 @@ Feather Base Serial0 TX ──UART──► OCS Serial2 RX (Teensy pin 7)
                                     OCS Roof / web / Alpaca state
 ```
 
-OCS sends movement requests to the Base through its configured roof relays. The Base reads those requests on GPIO1 (open) and GPIO3 (close), then sends `OPEN`, `CLOSE`, or `STOP` commands to the Remote over ESP-NOW. The Remote returns status and battery telemetry by ESP-NOW. The Base forwards each report as a text line such as `MOVING,4.23` or `CLOSED,4.23` on `Serial0`.
+OCS sends movement requests to the Base through its configured roof relays. The Base reads those requests on GPIO1 (open) and GPIO3 (close), then sends sequence-numbered `OPEN`, `CLOSE`, or `STOP` command packets to the Remote over ESP-NOW. The Remote acknowledges each newly handled command immediately. The Base logs the matching ACK on its USB serial monitor and stops retransmitting that command, while continuing to wait for movement status and the final endpoint. The Remote returns status and battery telemetry by ESP-NOW. The Base forwards each status report as a text line such as `MOVING,4.23` or `CLOSED,4.23` on `Serial0`; ACK packets are not forwarded to OCS.
 
 The bridge parses that line, updates OCS's virtual roof-limit states, and updates the remote battery value used by the OCS status display. OCS's normal roof monitor then observes the virtual endpoint and finishes the movement. The Alpaca dome shutter status reads the same OCS roof state, so the web panel and NINA see a consistent result.
+
+## Feather command acknowledgement and standby radio
+
+The ESP-NOW packet now identifies command, status, acknowledgement, and presence messages separately and carries a sequence number. At startup, and again if no Remote packet has arrived for `REMOTE_COMM_TIMEOUT_MS` (3000 ms), the Base sends a harmless `PING` every `PRESENCE_PROBE_MS` (100 ms). The Remote learns the Base MAC from that packet, returns a `PONG`, and immediately reports its current shutter state and battery (rate-limited by `PRESENCE_STATUS_MIN_INTERVAL_MS`, 500 ms). This lets the Base discover the Remote even when no shutter command has been issued, including when the Remote is cycling through light sleep. The Base serial monitor reports each status as `RADIO STATUS: <state> ...`, along with probes, confirmed communication, and link loss.
+
+Movement command retries from the Base use the same sequence. The Remote caches the last handled command so a repeated packet re-sends its ACK without restarting shutter movement. `MOVING` and endpoint status remain separate telemetry; the Base only uses a matching sequence's endpoint or error status to recognize movement completion.
+
+The Base retries commands every `COMMAND_RETRY_MS` (100 ms). `ACK_DEADLINE_MS` (3000 ms) controls a one-time serial warning if no matching ACK has arrived; it does not stop retries. The Base serial monitor prints `RADIO ACK` when an explicit ACK arrives and `RADIO ACK TIMEOUT` if the deadline passes. Presence probes do not operate or stop the shutters.
+
+The Remote's bench and power settings are grouped near the top of `Feather_Remote.ino`:
+
+- `SHUTTER_TEST_MODE` simulates endpoint inputs; keep motors disconnected while it is true.
+- `SHUTTER_SLEEP_ENABLED` independently enables standby sleep, including while test mode is enabled. It currently defaults to `false` so serial debugging and continuous radio availability remain active unless explicitly enabled.
+- With sleep enabled, `STANDBY_SLEEP_INTERVAL_MS` is 500 ms and `RADIO_LISTEN_WINDOW_MS` is 100 ms. After each timer wake, firmware starts ESP-NOW and leaves a defined receive window before sleeping again. A received presence probe gets a short `PRESENCE_REPLY_HOLD_MS` (50 ms) so the PONG and status can finish transmitting before sleep resumes.
+- The Remote remains awake during shutter movement and for `POST_COMMAND_AWAKE_MS` (1500 ms) after handling a command. In test mode, simulated movement also runs awake.
+
+At 500 ms sleep plus a 100 ms receive window, the nominal standby cycle is about 600 ms, plus radio startup. The Base's 100 ms discovery probes repeatedly overlap that window. The Base repeats a pending command every 100 ms until ACK, also allowing a request to overlap a receive window. The 3000 ms ACK deadline only warns; command retries continue. These intervals should be verified on hardware, especially at the intended radio range. No radio protocol can guarantee delivery through a persistent link failure; the serial timeout and repeated probes make non-delivery visible while preserving retries.
 
 ## Alpaca Switch battery sensor
 
@@ -45,7 +62,7 @@ This uses ASCOM Switch's read-only sensor model: `CanWrite=false` identifies sen
 - OCS `ROOF_MOTOR_OPEN_RELAY` is configured as relay 1 and `ROOF_MOTOR_CLOSE_RELAY` as relay 2. The OCS4 pin map assigns those relay outputs to Teensy pins 24 and 25. The Feather Base firmware reads its open and close requests on **GPIO1** and **GPIO3**, configured with pull-downs; a HIGH requests the corresponding direction.
 - The command wiring is assumed to provide a Feather-safe logic level at GPIO1/GPIO3. Do not connect a higher-voltage relay output directly to an ESP32-S3 GPIO; use the intended isolated or level-limited interface.
 - The Base's ESP-NOW peer address is configured in `Feather_Base.ino`. It must match the Feather Remote's active MAC address.
-- The Base uses `Serial0` for telemetry to OCS and USB `Serial` for its debug console. The OCS bridge does not use this UART to send movement commands.
+- The Base uses `Serial0` at 115200 baud for telemetry to OCS and USB `Serial` at 115200 baud for its debug console. USB debug is explicitly initialized with `Serial.begin(115200)`; allow the existing 10-second startup/upload delay to finish before expecting the setup messages. The OCS bridge does not use this UART to send movement commands.
 
 ## Virtual limit behavior
 
@@ -67,7 +84,7 @@ The bridge's virtual override applies to the configured roof-sense handles; othe
 
 ## Test mode and observed result
 
-The Remote firmware is in test mode with virtual limits enabled and motors disconnected. In that mode its outputs indicate simulated motion and endpoint states; it should not be used as evidence of connected motor operation.
+The Remote firmware's test and sleep modes are independent. For bench testing the simulated limits and low-power receive path together, set `SHUTTER_TEST_MODE = true` and `SHUTTER_SLEEP_ENABLED = true`; the Remote sleeps only while idle, wakes ESP-NOW for each receive window, and stays awake during simulated travel. For uninterrupted USB serial debugging, leave sleep disabled. In all test mode cases, keep motors disconnected; output pins indicate simulated motion and direction.
 
 The user confirmed that open/close commands and shutter status now work from both the OCS web page and NINA through ASCOM Alpaca.
 
