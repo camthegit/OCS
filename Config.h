@@ -96,15 +96,15 @@
 
 #define POWER_DEVICE3_RELAY           3 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE3_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
-#define POWER_DEVICE3_NAME "TEST 3"
+#define POWER_DEVICE3_NAME "FLAT PANEL"
 
-#define POWER_DEVICE4_RELAY           7 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
+#define POWER_DEVICE4_RELAY           4 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE4_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
-#define POWER_DEVICE4_NAME "TEST PWM 7"
+#define POWER_DEVICE4_NAME "DOME LIGHT"
 
-#define POWER_DEVICE5_RELAY           OFF //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
+#define POWER_DEVICE5_RELAY           7 //    OFF, n. Where n=1..18 (Relay#) with _NAME below.                              Option
 #define POWER_DEVICE5_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
-#define POWER_DEVICE5_NAME "TEST 8"
+#define POWER_DEVICE5_NAME "TEST PWM 7"
 
 #define POWER_DEVICE6_RELAY           OFF //    OFF, n. Where n=1..18 (Relay#) with _NAME below                               Option
 #define POWER_DEVICE6_MEMORY          OFF //    OFF, ON to enable memory (across power cycles) for this relay state.          Option
@@ -197,10 +197,10 @@
 // THERMOSTAT PANEL ----------------------------------------------------------------------------------------------------------------
 #define THERMOSTAT                    ON //    OFF, ON to enable the OCS website thermostat panel display.                   Option
 #define THERMOSTAT_HUMIDITY           OFF //    OFF, ON displays indoor humidity.                                             Option
-#define HEAT_RELAY                    4 //    OFF, n. Where n=1..18 (Relay#) for indoor heat.                               Option
+#define HEAT_RELAY                    11 //    OFF, n. Where n=1..18 (Relay#) for indoor heat.                               Option
 #define HEAT_WITH_ROOF_OPEN           OFF //    OFF, ON Heat control whilst roof is open.                                     Option
-#define COOL_RELAY                    5 //    OFF, n. Where n=1..18 (Relay#) for cooling/venting.                           Option
-#define COOL_WITH_ROOF_OPEN           OFF //    OFF, ON Cool control whilst roof is open.                                     Option
+#define COOL_RELAY                    12 //    OFF, n. Where n=1..18 (Relay#) for cooling/venting.                           Option
+#define COOL_WITH_ROOF_OPEN           ON //    OFF, ON Cool control whilst roof is open.                                     Option
 #define HUMIDITY_RELAY                OFF //    OFF, n. Where n=1..18 (Relay#) for dehumidifying.                             Option
 #define HUMIDITY_WITH_ROOF_OPEN       OFF //    OFF, ON Dehumidify control whilst roof is open.                               Option
 

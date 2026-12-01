@@ -35,6 +35,16 @@ Movement command retries from the Base use the same sequence. The Remote caches 
 
 The Base retries commands every `COMMAND_RETRY_MS` (100 ms). `ACK_DEADLINE_MS` (3000 ms) controls a one-time serial warning if no matching ACK has arrived; it does not stop retries. The Base serial monitor prints `RADIO ACK` when an explicit ACK arrives and `RADIO ACK TIMEOUT` if the deadline passes. Presence probes do not operate or stop the shutters.
 
+## Feather firmware source layout
+
+Both Feather projects now keep their `.ino` file as the Arduino `setup()` / `loop()` entry point and place implementation modules under `src/`:
+
+- Feather Base: `BaseController` owns command/input sequencing; `BaseRadio` owns ESP-NOW packet I/O; `BaseConfig.h` contains pins, the Remote MAC, and Base timing constants.
+- Feather Remote: `ShutterController` owns shutter state and test-limit simulation; `RemoteRadio` owns ESP-NOW setup, Base-address learning, and packet I/O; `RemotePower` owns the standby sleep cycle; `BatteryMonitor` owns ADC/divider conversion; `RemoteConfig.h` contains pins and Remote settings.
+- Each project has a `src/ShutterProtocol.h` with the packet and enum definitions. These two copies must remain identical, and both Feather firmwares must be updated together when the protocol changes.
+
+The Remote test/sleep controls and timing values remain grouped in `RemoteConfig.h` near the top of the configuration. No runtime behavior or pin assignments were intended to change as part of this source organization pass.
+
 The Remote's bench and power settings are grouped near the top of `Feather_Remote.ino`:
 
 - `SHUTTER_TEST_MODE` simulates endpoint inputs; keep motors disconnected while it is true.
@@ -62,7 +72,7 @@ This uses ASCOM Switch's read-only sensor model: `CanWrite=false` identifies sen
 - OCS `ROOF_MOTOR_OPEN_RELAY` is configured as relay 1 and `ROOF_MOTOR_CLOSE_RELAY` as relay 2. The OCS4 pin map assigns those relay outputs to Teensy pins 24 and 25. The Feather Base firmware reads its open and close requests on **GPIO1** and **GPIO3**, configured with pull-downs; a HIGH requests the corresponding direction.
 - The command wiring is assumed to provide a Feather-safe logic level at GPIO1/GPIO3. Do not connect a higher-voltage relay output directly to an ESP32-S3 GPIO; use the intended isolated or level-limited interface.
 - The Base's ESP-NOW peer address is configured in `Feather_Base.ino`. It must match the Feather Remote's active MAC address.
-- The Base uses `Serial0` at 115200 baud for telemetry to OCS and USB `Serial` at 115200 baud for its debug console. USB debug is explicitly initialized with `Serial.begin(115200)`; allow the existing 10-second startup/upload delay to finish before expecting the setup messages. The OCS bridge does not use this UART to send movement commands.
+- The Base uses `Serial0` at 115200 baud for telemetry to OCS and USB `Serial` at 115200 baud for its debug console. USB debug is explicitly initialized with `Serial.begin(115200)`. Both Feather projects default `STARTUP_GRACE_MS` to 0; increase it temporarily if a manual serial/upload grace period is useful. The OCS bridge does not use this UART to send movement commands.
 
 ## Virtual limit behavior
 
